@@ -1,0 +1,649 @@
+mysql> use exam_tables
+Database changed
+mysql> create table department(dept_id int,dept_name varchar(30),location varchar(20));
+Query OK, 0 rows affected (0.11 sec)
+
+mysql> INSERT INTO courses (id, course_name, city) VALUES
+    -> (101, 'Python', 'Hyderabad'),
+    -> (102, 'Java', 'Bangalore'),
+    -> (103, 'SQL', 'Chennai'),
+    -> (104, 'Data Science', 'Mumbai'),
+    -> (105, 'Testing', 'Pune'),
+    -> (106, 'Cloud', 'Delhi');
+ERROR 1146 (42S02): Table 'exam_tables.courses' doesn't exist
+mysql> INSERT INTO department (dept_id, dept_name, location) VALUES
+    -> (101, 'Python', 'Hyderabad'),
+    -> (102, 'Java', 'Bangalore'),
+    -> (103, 'SQL', 'Chennai'),
+    -> (104, 'Data Science', 'Mumbai'),
+    -> (105, 'Testing', 'Pune'),
+    -> (106, 'Cloud', 'Delhi');
+Query OK, 6 rows affected (0.06 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> create table employee(emp_id int,emp_name varchar(30),salary int,dept_id int,manager_id int,foreign key(dept_id) references department(dept_id),foreign key(manager_id) references employee(emp_id)  );
+ERROR 1822 (HY000): Failed to add the foreign key constraint. Missing index for constraint 'employee_ibfk_1' in the referenced table 'department'
+mysql> create table employee(emp_id int,emp_name varchar(30),salary int,dept_id int^Canager_id int,foreign key(dept_id) references de
+mysql> t(dept_id),foreign key(manager_id) references employee(emp_id)  );
+mysql>
+mysql>
+mysql> alter table department add primary key(dept_id);
+Query OK, 0 rows affected (0.16 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> create table employee(emp_id int primary key,emp_name varchar(30),salary int,dept_id int,manager_id int,foreign key(dept_id) references department(dept_id),foreign key(manager_id) references employee(emp_id)  );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql> INSERT INTO employee (emp_id, emp_name, salary, dept_id, manager_id) VALUES
+    -> (1, 'Arun', 60000, 101, NULL),
+    -> (2, 'Bala', 45000, 101, 1),
+    -> (3, 'Charan', 50000, 102, 1),
+    -> (4, 'Divya', 70000, 102, NULL),
+    -> (5, 'Eswar', 40000, 103, 3),
+    -> (6, 'Farah', 55000, 103, 3),
+    -> (7, 'Gopal', 65000, 104, 4),
+    -> (8, 'Harini', 35000, 104, 7),
+    -> (9, 'Ishaan', 30000, 105, NULL),
+    -> (10, 'Jyothi', 48000, 101, 1),
+    -> (11, 'Kiran', 52000, 102, 4),
+    -> (12, 'Lavanya', 75000, NULL, 4);
+Query OK, 12 rows affected (0.02 sec)
+Records: 12  Duplicates: 0  Warnings: 0
+
+mysql> create table project(projectid int primary key,project_name varchar(20),budget int ,dept_id int ,foreign key(dept_id) references department(dept_id));
+Query OK, 0 rows affected (0.08 sec)
+
+mysql> INSERT INTO project (project_id, project_name, budget, dept_id) VALUES
+    -> (201, 'Ecommerce', 500000, 101),
+    -> (202, 'Banking', 800000, 102),
+    -> (203, 'Hospital', 300000, 103),
+    -> (204, 'Analytics', 900000, 104),
+    -> (205, 'Automation', 400000, 105),
+    -> (206, 'AI Cloud', 1000000, 106),
+    -> (207, 'CRM', 600000, 101);
+ERROR 1054 (42S22): Unknown column 'project_id' in 'field list'
+mysql> INSERT INTO project (projectid, project_name, budget, dept_id) VALUES
+    -> (201, 'Ecommerce', 500000, 101),
+    -> (202, 'Banking', 800000, 102),
+    -> (203, 'Hospital', 300000, 103),
+    -> (204, 'Analytics', 900000, 104),
+    -> (205, 'Automation', 400000, 105),
+    -> (206, 'AI Cloud', 1000000, 106),
+    -> (207, 'CRM', 600000, 101);
+Query OK, 7 rows affected (0.01 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+mysql> create table employee_project(emp_id int,project_id int ,hours_worked int,foreign key(emp_id) references employee(emp_id),foreign key(project_id) references project(projectid));
+Query OK, 0 rows affected (0.05 sec)
+
+mysql> INSERT INTO employee_project (emp_id, project_id, hours_worked) VALUES
+    -> (1, 201, 120),
+    -> (1, 207, 80),
+    -> (2, 201, 100),
+    -> (3, 202, 150),
+    -> (4, 202, 100),
+    -> (5, 203, 90),
+    -> (6, 203, 110),
+    -> (7, 204, 160),
+    -> (8, 204, 70),
+    -> (10, 207, 130),
+    -> (11, 202, 90);
+Query OK, 11 rows affected (0.02 sec)
+Records: 11  Duplicates: 0  Warnings: 0
+
+mysql> show tables;
++-----------------------+
+| Tables_in_exam_tables |
++-----------------------+
+| department            |
+| employee              |
+| employee_project      |
+| project               |
++-----------------------+
+4 rows in set (0.06 sec)
+
+mysql> select dept_id,count(*) from employee group by dept_id having count(*) >=2 order by desc;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'desc' at line 1
+mysql> select dept_id,count(*) from employee where group by dept_id having count(*) >=2 order by desc;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'group by dept_id having count(*) >=2 order by desc' at line 1
+mysql> select dept_id,count(*) from employee  group by dept_id having count(*) >=2 order by count(*) desc;
++---------+----------+
+| dept_id | count(*) |
++---------+----------+
+|     101 |        3 |
+|     102 |        3 |
+|     103 |        2 |
+|     104 |        2 |
++---------+----------+
+4 rows in set (0.02 sec)
+
+mysql> select * from employee;
++--------+----------+--------+---------+------------+
+| emp_id | emp_name | salary | dept_id | manager_id |
++--------+----------+--------+---------+------------+
+|      1 | Arun     |  60000 |     101 |       NULL |
+|      2 | Bala     |  45000 |     101 |          1 |
+|      3 | Charan   |  50000 |     102 |          1 |
+|      4 | Divya    |  70000 |     102 |       NULL |
+|      5 | Eswar    |  40000 |     103 |          3 |
+|      6 | Farah    |  55000 |     103 |          3 |
+|      7 | Gopal    |  65000 |     104 |          4 |
+|      8 | Harini   |  35000 |     104 |          7 |
+|      9 | Ishaan   |  30000 |     105 |       NULL |
+|     10 | Jyothi   |  48000 |     101 |          1 |
+|     11 | Kiran    |  52000 |     102 |          4 |
+|     12 | Lavanya  |  75000 |    NULL |          4 |
++--------+----------+--------+---------+------------+
+12 rows in set (0.00 sec)
+
+mysql> select * from department;
++---------+--------------+-----------+
+| dept_id | dept_name    | location  |
++---------+--------------+-----------+
+|     101 | Python       | Hyderabad |
+|     102 | Java         | Bangalore |
+|     103 | SQL          | Chennai   |
+|     104 | Data Science | Mumbai    |
+|     105 | Testing      | Pune      |
+|     106 | Cloud        | Delhi     |
++---------+--------------+-----------+
+6 rows in set (0.01 sec)
+
+mysql> select dept_id,count(emp_id) from employee  group by dept_id having count(*) >=2 order by count(*) desc;
++---------+---------------+
+| dept_id | count(emp_id) |
++---------+---------------+
+|     101 |             3 |
+|     102 |             3 |
+|     103 |             2 |
+|     104 |             2 |
++---------+---------------+
+4 rows in set (0.00 sec)
+
+mysql> select dept_id,count(emp_id) from employee  group by dept_id  order by count(*) desc;
++---------+---------------+
+| dept_id | count(emp_id) |
++---------+---------------+
+|     101 |             3 |
+|     102 |             3 |
+|     103 |             2 |
+|     104 |             2 |
+|    NULL |             1 |
+|     105 |             1 |
++---------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> select dept_id,count(*) from employee  group by dept_id  order by count(*) desc;
++---------+----------+
+| dept_id | count(*) |
++---------+----------+
+|     101 |        3 |
+|     102 |        3 |
+|     103 |        2 |
+|     104 |        2 |
+|    NULL |        1 |
+|     105 |        1 |
++---------+----------+
+6 rows in set (0.00 sec)
+
+mysql> select dept_id,count(emp_id) from employee  group by dept_id  order by count(*) desc;
++---------+---------------+
+| dept_id | count(emp_id) |
++---------+---------------+
+|     101 |             3 |
+|     102 |             3 |
+|     103 |             2 |
+|     104 |             2 |
+|    NULL |             1 |
+|     105 |             1 |
++---------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> select * from department inner join employee on department.dept_id=employee.dept_id ;
++---------+--------------+-----------+--------+----------+--------+---------+------------+
+| dept_id | dept_name    | location  | emp_id | emp_name | salary | dept_id | manager_id |
++---------+--------------+-----------+--------+----------+--------+---------+------------+
+|     101 | Python       | Hyderabad |      1 | Arun     |  60000 |     101 |       NULL |
+|     101 | Python       | Hyderabad |      2 | Bala     |  45000 |     101 |          1 |
+|     101 | Python       | Hyderabad |     10 | Jyothi   |  48000 |     101 |          1 |
+|     102 | Java         | Bangalore |      3 | Charan   |  50000 |     102 |          1 |
+|     102 | Java         | Bangalore |      4 | Divya    |  70000 |     102 |       NULL |
+|     102 | Java         | Bangalore |     11 | Kiran    |  52000 |     102 |          4 |
+|     103 | SQL          | Chennai   |      5 | Eswar    |  40000 |     103 |          3 |
+|     103 | SQL          | Chennai   |      6 | Farah    |  55000 |     103 |          3 |
+|     104 | Data Science | Mumbai    |      7 | Gopal    |  65000 |     104 |          4 |
+|     104 | Data Science | Mumbai    |      8 | Harini   |  35000 |     104 |          7 |
+|     105 | Testing      | Pune      |      9 | Ishaan   |  30000 |     105 |       NULL |
++---------+--------------+-----------+--------+----------+--------+---------+------------+
+11 rows in set (0.00 sec)
+
+mysql> select dept_name,avg(salary) from department inner join employee on department.dept_id=employee.dept_id group by department.dept_id having avg(salary)>45000 order by avg(salary) desc;
++--------------+-------------+
+| dept_name    | avg(salary) |
++--------------+-------------+
+| Java         |  57333.3333 |
+| Python       |  51000.0000 |
+| Data Science |  50000.0000 |
+| SQL          |  47500.0000 |
++--------------+-------------+
+4 rows in set (0.01 sec)
+
+mysql> select dept_name,count(emp_id) from department left join employee on department.dept_id=employee.dept_id group by department.dept_id ;
++--------------+---------------+
+| dept_name    | count(emp_id) |
++--------------+---------------+
+| Python       |             3 |
+| Java         |             3 |
+| SQL          |             2 |
+| Data Science |             2 |
+| Testing      |             1 |
+| Cloud        |             0 |
++--------------+---------------+
+6 rows in set (0.01 sec)
+
+mysql> select dept_name,count(*) from department left join employee on department.dept_id=employee.dept_id group by department.dept_id ;
++--------------+----------+
+| dept_name    | count(*) |
++--------------+----------+
+| Python       |        3 |
+| Java         |        3 |
+| SQL          |        2 |
+| Data Science |        2 |
+| Testing      |        1 |
+| Cloud        |        1 |
++--------------+----------+
+6 rows in set (0.00 sec)
+
+mysql> desc project;
++--------------+-------------+------+-----+---------+-------+
+| Field        | Type        | Null | Key | Default | Extra |
++--------------+-------------+------+-----+---------+-------+
+| projectid    | int         | NO   | PRI | NULL    |       |
+| project_name | varchar(20) | YES  |     | NULL    |       |
+| budget       | int         | YES  |     | NULL    |       |
+| dept_id      | int         | YES  | MUL | NULL    |       |
++--------------+-------------+------+-----+---------+-------+
+4 rows in set (0.03 sec)
+
+mysql> desc employee;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| emp_id     | int         | NO   | PRI | NULL    |       |
+| emp_name   | varchar(30) | YES  |     | NULL    |       |
+| salary     | int         | YES  |     | NULL    |       |
+| dept_id    | int         | YES  | MUL | NULL    |       |
+| manager_id | int         | YES  | MUL | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> select * from project;
++-----------+--------------+---------+---------+
+| projectid | project_name | budget  | dept_id |
++-----------+--------------+---------+---------+
+|       201 | Ecommerce    |  500000 |     101 |
+|       202 | Banking      |  800000 |     102 |
+|       203 | Hospital     |  300000 |     103 |
+|       204 | Analytics    |  900000 |     104 |
+|       205 | Automation   |  400000 |     105 |
+|       206 | AI Cloud     | 1000000 |     106 |
+|       207 | CRM          |  600000 |     101 |
++-----------+--------------+---------+---------+
+7 rows in set (0.00 sec)
+
+mysql> select * from employee;
++--------+----------+--------+---------+------------+
+| emp_id | emp_name | salary | dept_id | manager_id |
++--------+----------+--------+---------+------------+
+|      1 | Arun     |  60000 |     101 |       NULL |
+|      2 | Bala     |  45000 |     101 |          1 |
+|      3 | Charan   |  50000 |     102 |          1 |
+|      4 | Divya    |  70000 |     102 |       NULL |
+|      5 | Eswar    |  40000 |     103 |          3 |
+|      6 | Farah    |  55000 |     103 |          3 |
+|      7 | Gopal    |  65000 |     104 |          4 |
+|      8 | Harini   |  35000 |     104 |          7 |
+|      9 | Ishaan   |  30000 |     105 |       NULL |
+|     10 | Jyothi   |  48000 |     101 |          1 |
+|     11 | Kiran    |  52000 |     102 |          4 |
+|     12 | Lavanya  |  75000 |    NULL |          4 |
++--------+----------+--------+---------+------------+
+12 rows in set (0.00 sec)
+
+mysql> select * from employee_project;
++--------+------------+--------------+
+| emp_id | project_id | hours_worked |
++--------+------------+--------------+
+|      1 |        201 |          120 |
+|      1 |        207 |           80 |
+|      2 |        201 |          100 |
+|      3 |        202 |          150 |
+|      4 |        202 |          100 |
+|      5 |        203 |           90 |
+|      6 |        203 |          110 |
+|      7 |        204 |          160 |
+|      8 |        204 |           70 |
+|     10 |        207 |          130 |
+|     11 |        202 |           90 |
++--------+------------+--------------+
+11 rows in set (0.00 sec)
+
+mysql> select project_name,emp_name from employee right join employee_project on
+    -> employee.emp_id=employee_project.emp_id right join project on
+    -> employee_project.project_id=project.projectid;
++--------------+----------+
+| project_name | emp_name |
++--------------+----------+
+| Ecommerce    | Arun     |
+| Ecommerce    | Bala     |
+| Banking      | Charan   |
+| Banking      | Divya    |
+| Banking      | Kiran    |
+| Hospital     | Eswar    |
+| Hospital     | Farah    |
+| Analytics    | Gopal    |
+| Analytics    | Harini   |
+| Automation   | NULL     |
+| AI Cloud     | NULL     |
+| CRM          | Arun     |
+| CRM          | Jyothi   |
++--------------+----------+
+13 rows in set (0.00 sec)
+
+mysql> select * employee;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'employee' at line 1
+mysql> select * from employee;
++--------+----------+--------+---------+------------+
+| emp_id | emp_name | salary | dept_id | manager_id |
++--------+----------+--------+---------+------------+
+|      1 | Arun     |  60000 |     101 |       NULL |
+|      2 | Bala     |  45000 |     101 |          1 |
+|      3 | Charan   |  50000 |     102 |          1 |
+|      4 | Divya    |  70000 |     102 |       NULL |
+|      5 | Eswar    |  40000 |     103 |          3 |
+|      6 | Farah    |  55000 |     103 |          3 |
+|      7 | Gopal    |  65000 |     104 |          4 |
+|      8 | Harini   |  35000 |     104 |          7 |
+|      9 | Ishaan   |  30000 |     105 |       NULL |
+|     10 | Jyothi   |  48000 |     101 |          1 |
+|     11 | Kiran    |  52000 |     102 |          4 |
+|     12 | Lavanya  |  75000 |    NULL |          4 |
++--------+----------+--------+---------+------------+
+12 rows in set (0.00 sec)
+
+mysql> select e1.emp_name,m.emp_name from employee e1  join  employee m on
+    -> e1.emp_id=m.manager_id;
++----------+----------+
+| emp_name | emp_name |
++----------+----------+
+| Arun     | Bala     |
+| Arun     | Charan   |
+| Charan   | Eswar    |
+| Charan   | Farah    |
+| Divya    | Gopal    |
+| Gopal    | Harini   |
+| Arun     | Jyothi   |
+| Divya    | Kiran    |
+| Divya    | Lavanya  |
++----------+----------+
+9 rows in set (0.00 sec)
+
+mysql> select m.emp_name,e1.emp_name from employee e1  join  employee m on
+    -> e1.emp_id=m.manager_id;
++----------+----------+
+| emp_name | emp_name |
++----------+----------+
+| Bala     | Arun     |
+| Charan   | Arun     |
+| Eswar    | Charan   |
+| Farah    | Charan   |
+| Gopal    | Divya    |
+| Harini   | Gopal    |
+| Jyothi   | Arun     |
+| Kiran    | Divya    |
+| Lavanya  | Divya    |
++----------+----------+
+9 rows in set (0.00 sec)
+
+mysql> select e1.emp_name as employee_name,m.emp_name as manager_name from employee e1  join  employee m on
+    -> e1.emp_id=m.manager_id;
++---------------+--------------+
+| employee_name | manager_name |
++---------------+--------------+
+| Arun          | Bala         |
+| Arun          | Charan       |
+| Charan        | Eswar        |
+| Charan        | Farah        |
+| Divya         | Gopal        |
+| Gopal         | Harini       |
+| Arun          | Jyothi       |
+| Divya         | Kiran        |
+| Divya         | Lavanya      |
++---------------+--------------+
+9 rows in set (0.00 sec)
+
+mysql> select e1.emp_name as manager_name,m.emp_name as employee_name from employee e1  join  employee m on
+    -> e1.emp_id=m.manager_id;
++--------------+---------------+
+| manager_name | employee_name |
++--------------+---------------+
+| Arun         | Bala          |
+| Arun         | Charan        |
+| Charan       | Eswar         |
+| Charan       | Farah         |
+| Divya        | Gopal         |
+| Gopal        | Harini        |
+| Arun         | Jyothi        |
+| Divya        | Kiran         |
+| Divya        | Lavanya       |
++--------------+---------------+
+9 rows in set (0.00 sec)
+
+mysql> select * from department;
++---------+--------------+-----------+
+| dept_id | dept_name    | location  |
++---------+--------------+-----------+
+|     101 | Python       | Hyderabad |
+|     102 | Java         | Bangalore |
+|     103 | SQL          | Chennai   |
+|     104 | Data Science | Mumbai    |
+|     105 | Testing      | Pune      |
+|     106 | Cloud        | Delhi     |
++---------+--------------+-----------+
+6 rows in set (0.00 sec)
+
+mysql> select * from employee_project;
++--------+------------+--------------+
+| emp_id | project_id | hours_worked |
++--------+------------+--------------+
+|      1 |        201 |          120 |
+|      1 |        207 |           80 |
+|      2 |        201 |          100 |
+|      3 |        202 |          150 |
+|      4 |        202 |          100 |
+|      5 |        203 |           90 |
+|      6 |        203 |          110 |
+|      7 |        204 |          160 |
+|      8 |        204 |           70 |
+|     10 |        207 |          130 |
+|     11 |        202 |           90 |
++--------+------------+--------------+
+11 rows in set (0.00 sec)
+
+mysql> select * from project;
++-----------+--------------+---------+---------+
+| projectid | project_name | budget  | dept_id |
++-----------+--------------+---------+---------+
+|       201 | Ecommerce    |  500000 |     101 |
+|       202 | Banking      |  800000 |     102 |
+|       203 | Hospital     |  300000 |     103 |
+|       204 | Analytics    |  900000 |     104 |
+|       205 | Automation   |  400000 |     105 |
+|       206 | AI Cloud     | 1000000 |     106 |
+|       207 | CRM          |  600000 |     101 |
++-----------+--------------+---------+---------+
+7 rows in set (0.00 sec)
+
+mysql> select * from employee;
++--------+----------+--------+---------+------------+
+| emp_id | emp_name | salary | dept_id | manager_id |
++--------+----------+--------+---------+------------+
+|      1 | Arun     |  60000 |     101 |       NULL |
+|      2 | Bala     |  45000 |     101 |          1 |
+|      3 | Charan   |  50000 |     102 |          1 |
+|      4 | Divya    |  70000 |     102 |       NULL |
+|      5 | Eswar    |  40000 |     103 |          3 |
+|      6 | Farah    |  55000 |     103 |          3 |
+|      7 | Gopal    |  65000 |     104 |          4 |
+|      8 | Harini   |  35000 |     104 |          7 |
+|      9 | Ishaan   |  30000 |     105 |       NULL |
+|     10 | Jyothi   |  48000 |     101 |          1 |
+|     11 | Kiran    |  52000 |     102 |          4 |
+|     12 | Lavanya  |  75000 |    NULL |          4 |
++--------+----------+--------+---------+------------+
+12 rows in set (0.00 sec)
+
+mysql> select dept_name,count(employee_project project_id),count(employee_project.emp_id),sum(hours_worked) from
+    -> department inner join employee_project on department.dept_id = employee_project.dept_id
+    -> left join employee on employee_project.emp_id= employee.emp_id group by department.dept_id;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'project_id),count(employee_project.emp_id),sum(hours_worked) from
+department inn' at line 1
+mysql>
+mysql>
+mysql> select dept_name,project_id from
+    -> department inner join employee_project on department.dept_id = employee_project.dept_id;
+ERROR 1054 (42S22): Unknown column 'employee_project.dept_id' in 'on clause'
+mysql>
+mysql> select dept_name,project_name from project left join department
+    -> on department.dept_id=project.dept_id;
++--------------+--------------+
+| dept_name    | project_name |
++--------------+--------------+
+| Python       | Ecommerce    |
+| Java         | Banking      |
+| SQL          | Hospital     |
+| Data Science | Analytics    |
+| Testing      | Automation   |
+| Cloud        | AI Cloud     |
+| Python       | CRM          |
++--------------+--------------+
+7 rows in set (0.00 sec)
+
+mysql> select dept_name,project_name from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid;
++--------------+--------------+
+| dept_name    | project_name |
++--------------+--------------+
+| Python       | Ecommerce    |
+| Python       | Ecommerce    |
+| Java         | Banking      |
+| Java         | Banking      |
+| Java         | Banking      |
+| SQL          | Hospital     |
+| SQL          | Hospital     |
+| Data Science | Analytics    |
+| Data Science | Analytics    |
+| Testing      | Automation   |
+| Cloud        | AI Cloud     |
+| Python       | CRM          |
+| Python       | CRM          |
++--------------+--------------+
+13 rows in set (0.00 sec)
+
+mysql> select dept_name,project_name,employee.emp_name from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id;
++--------------+--------------+----------+
+| dept_name    | project_name | emp_name |
++--------------+--------------+----------+
+| Python       | Ecommerce    | Arun     |
+| Python       | Ecommerce    | Bala     |
+| Java         | Banking      | Charan   |
+| Java         | Banking      | Divya    |
+| Java         | Banking      | Kiran    |
+| SQL          | Hospital     | Eswar    |
+| SQL          | Hospital     | Farah    |
+| Data Science | Analytics    | Gopal    |
+| Data Science | Analytics    | Harini   |
+| Testing      | Automation   | NULL     |
+| Cloud        | AI Cloud     | NULL     |
+| Python       | CRM          | Arun     |
+| Python       | CRM          | Jyothi   |
++--------------+--------------+----------+
+13 rows in set (0.00 sec)
+
+mysql> select dept_name,count(employee_project.project_id) as dept_projects,count(employee_project.emp_id) as dept_project_emp from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id group by department.dept_id;
++--------------+---------------+------------------+
+| dept_name    | dept_projects | dept_project_emp |
++--------------+---------------+------------------+
+| Python       |             4 |                4 |
+| Java         |             3 |                3 |
+| SQL          |             2 |                2 |
+| Data Science |             2 |                2 |
+| Testing      |             0 |                0 |
+| Cloud        |             0 |                0 |
++--------------+---------------+------------------+
+6 rows in set (0.01 sec)
+
+mysql> select dept_name,count(employee_project.project_id) as dept_projects,count(employee_project.emp_id) as dept_project_emp from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id group by department.dept_id having dept_project_emp >=2;
++--------------+---------------+------------------+
+| dept_name    | dept_projects | dept_project_emp |
++--------------+---------------+------------------+
+| Python       |             4 |                4 |
+| Java         |             3 |                3 |
+| SQL          |             2 |                2 |
+| Data Science |             2 |                2 |
++--------------+---------------+------------------+
+4 rows in set (0.04 sec)
+
+mysql> select dept_name,count(employee_project.project_id) as dept_projects,count(employee_project.emp_id) as dept_project_emp,sum(hours_worked) as dept_project_hours from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id group by department.dept_id having dept_project_emp >=2 ;
++--------------+---------------+------------------+--------------------+
+| dept_name    | dept_projects | dept_project_emp | dept_project_hours |
++--------------+---------------+------------------+--------------------+
+| Python       |             4 |                4 |                430 |
+| Java         |             3 |                3 |                340 |
+| SQL          |             2 |                2 |                200 |
+| Data Science |             2 |                2 |                230 |
++--------------+---------------+------------------+--------------------+
+4 rows in set (0.01 sec)
+
+mysql> select dept_name,count(employee_project.project_id) as dept_projects,count(employee_project.emp_id) as dept_project_emp,sum(hours_worked) as dept_project_hours from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id group by department.dept_id having dept_project_emp >=2 ;
++--------------+---------------+------------------+--------------------+
+| dept_name    | dept_projects | dept_project_emp | dept_project_hours |
++--------------+---------------+------------------+--------------------+
+| Python       |             4 |                4 |                430 |
+| Java         |             3 |                3 |                340 |
+| SQL          |             2 |                2 |                200 |
+| Data Science |             2 |                2 |                230 |
++--------------+---------------+------------------+--------------------+
+4 rows in set (0.00 sec)
+
+mysql> select dept_name,count(employee_project.project_id) as dept_projects,count(employee_project.emp_id) as dept_project_emp,sum(hours_worked) as dept_project_hours from project left join department
+    -> on department.dept_id=project.dept_id left join employee_project
+    -> on employee_project.project_id = project.projectid left join employee on
+    -> employee_project.emp_id=employee.emp_id group by department.dept_id having dept_project_emp >=2 and dept_project_hours >200
+    -> order by dept_project_hours desc;
++--------------+---------------+------------------+--------------------+
+| dept_name    | dept_projects | dept_project_emp | dept_project_hours |
++--------------+---------------+------------------+--------------------+
+| Python       |             4 |                4 |                430 |
+| Java         |             3 |                3 |                340 |
+| Data Science |             2 |                2 |                230 |
++--------------+---------------+------------------+--------------------+
+3 rows in set (0.00 sec)
+
+mysql> 
